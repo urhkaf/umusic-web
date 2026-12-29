@@ -1,0 +1,27 @@
+#!/usr/bin/env sh
+# Lightweight Gradle bootstrapper for this source archive (no wrapper JAR needed).
+set -eu
+VERSION="8.9"
+BASE="${GRADLE_USER_HOME:-$HOME/.gradle}/wrapper/dists/umusic-gradle-${VERSION}"
+GRADLE_HOME="$BASE/gradle-${VERSION}"
+if [ ! -x "$GRADLE_HOME/bin/gradle" ]; then
+  mkdir -p "$BASE"
+  ZIP="$BASE/gradle-${VERSION}-all.zip"
+  if [ ! -f "$ZIP" ]; then
+    if command -v curl >/dev/null 2>&1; then
+      curl -fL "https://services.gradle.org/distributions/gradle-${VERSION}-all.zip" -o "$ZIP"
+    elif command -v wget >/dev/null 2>&1; then
+      wget "https://services.gradle.org/distributions/gradle-${VERSION}-all.zip" -O "$ZIP"
+    else
+      echo "Install curl or wget to bootstrap Gradle ${VERSION}." >&2
+      exit 1
+    fi
+  fi
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -q -o "$ZIP" -d "$BASE"
+  else
+    echo "Install unzip to unpack Gradle ${VERSION}." >&2
+    exit 1
+  fi
+fi
+exec "$GRADLE_HOME/bin/gradle" "$@"
